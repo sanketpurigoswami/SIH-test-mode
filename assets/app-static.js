@@ -13,14 +13,14 @@ import {
   "use strict";
 
   // ── Constants & Class Ontology ────────────────────────────────────────────
-  const CONFIDENCE = 0.35;
+  const CONFIDENCE = 0.45;
   const IOU_THRESHOLD = 0.45;
   const MODEL_INPUT_SIZE = 640;
-  const CONTACT_DISTANCE = 32.0;
+  const CONTACT_DISTANCE = 36.0;
   const GRASP_FINGERS_REQUIRED = 3;
   const PLACE_OVERLAP_THRESHOLD = 0.20;
   const INSPECTION_DURATION_SECONDS = 5.0;
-  const ACTION_CONFIRM_FRAMES = 4;
+  const ACTION_CONFIRM_FRAMES = 3;
 
   const CLASS_NAMES = {
     0: "orange_circular_cap",
@@ -427,9 +427,10 @@ import {
       yoloHandBoxes = yoloRes.yoloHands;
     }
 
-    // 2. MediaPipe Hand Landmarks
+    // 2. MediaPipe Hand Landmarks + Hand Bounding Boxes
     const handsPx = [];
     const handFingertips = [];
+    const allHandBoxes = [...yoloHandBoxes];
     if (handLandmarker) {
       try {
         let nowMs = Math.round(performance.now());
@@ -441,6 +442,16 @@ import {
           for (const hand of res.landmarks) {
             const pts = hand.map((lm) => [Math.round(lm.x * vw), Math.round(lm.y * vh)]);
             handsPx.push(pts);
+            let minX = vw, minY = vh, maxX = 0, maxY = 0;
+            for (const p of pts) {
+              if (p[0] < minX) minX = p[0];
+              if (p[1] < minY) minY = p[1];
+              if (p[0] > maxX) maxX = p[0];
+              if (p[1] > maxY) maxY = p[1];
+            }
+            if (maxX > minX && maxY > minY) {
+              allHandBoxes.push([minX, minY, maxX, maxY]);
+            }
             for (const idx of FINGERTIP_INDICES) {
               if (pts[idx]) handFingertips.push(pts[idx]);
             }
@@ -479,18 +490,20 @@ import {
           }
         }
 
-        for (const hbox of yoloHandBoxes) {
+        let objOverlap = 0.0;
+        for (const hbox of allHandBoxes) {
           const ov = boxOverlapRatio(obj.box, hbox);
+          if (ov > objOverlap) objOverlap = ov;
           if (ov > maxOverlapRatio) maxOverlapRatio = ov;
         }
 
-        if (fingersInContact >= GRASP_FINGERS_REQUIRED) {
+        if (fingersInContact >= GRASP_FINGERS_REQUIRED || objOverlap > 0.25) {
           graspActive = true;
           currentObjCandidate = obj;
           const prev = previousCenters.get(obj.class_id);
           if (prev) {
             const movement = Math.hypot(obj.center[0] - prev[0], obj.center[1] - prev[1]);
-            primaryAction = movement > 12.0 ? "MOVE" : "GRASP";
+            primaryAction = movement > 8.0 ? "MOVE" : "GRASP";
           } else {
             primaryAction = "GRASP";
           }
@@ -591,14 +604,25 @@ import {
         timerActive = false;
       }
     } else if (expectedAct === "PLACE" || expectedAct === "RELEASE") {
-      const surfaceMatches =
-        targetSurface === "" ||
-        (Boolean(targetDetected) && (targetSurface.includes(targetDetected) || targetDetected.includes(targetSurface)));
-      if (objMatches && surfaceMatches && (actionObserved === "PLACED" || actionObserved === "RELEASE" || !graspActive)) {
-        confirmCounter += 1;
-        if (confirmCounter >= ACTION_CONFIRM_FRAMES) stepFulfilled = true;
+      if (targetSurface === "") {
+        // Pure hand-release step (no placement mat required): hand opened / object lowered
+        const released = !graspActive && (objMatches || !currentObj);
+        if (released) {
+          confirmCounter += 1;
+          if (confirmCounter >= ACTION_CONFIRM_FRAMES) stepFulfilled = true;
+        } else {
+          confirmCounter = Math.max(0, confirmCounter - 1);
+        }
       } else {
-        confirmCounter = Math.max(0, confirmCounter - 1);
+        const surfaceMatches =
+          Boolean(targetDetected) &&
+          (targetSurface.includes(targetDetected) || targetDetected.includes(targetSurface));
+        if (objMatches && surfaceMatches && (actionObserved === "PLACED" || actionObserved === "RELEASE" || !graspActive)) {
+          confirmCounter += 1;
+          if (confirmCounter >= ACTION_CONFIRM_FRAMES) stepFulfilled = true;
+        } else {
+          confirmCounter = Math.max(0, confirmCounter - 1);
+        }
       }
     } else if (expectedAct === "GRASP" || expectedAct === "PICK" || expectedAct === "PICKUP" || expectedAct === "GRAB") {
       if (objMatches && (graspActive || actionObserved === "GRASP")) {
