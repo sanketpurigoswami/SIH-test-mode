@@ -65,7 +65,7 @@ import {
   };
 
   const STORAGE_CUSTOM_EXPS_KEY = "vyom-custom-experiments";
-  const STORAGE_VOICE_KEY = "vigil-voice-alerts";
+  const STORAGE_VOICE_KEY = "vyom-drishti-voice-alerts";
 
   // ── Global State ──────────────────────────────────────────────────────────
   let experiments = [];
@@ -1212,7 +1212,7 @@ import {
         const stepCount = exp.steps ? exp.steps.length : 0;
         return `
           <div class="catalog-item ${isActive ? "active" : ""}"
-               data-phase-id="${escHtml(exp.id)}" onclick="VIGIL.selectPhase('${escHtml(exp.id)}')">
+               data-phase-id="${escHtml(exp.id)}" onclick="VYOM_DRISHTI.selectPhase('${escHtml(exp.id)}')">
             <div class="catalog-item-icon">${icon}</div>
             <div class="catalog-item-name">${escHtml(exp.name)}</div>
             <div class="catalog-item-tag">${stepCount} steps</div>
@@ -1542,7 +1542,7 @@ import {
         return `
           <div class="reorder-item" data-phase-id="${escHtml(exp.id)}"
                style="border-color:${isSel ? "rgba(140,124,251,0.6)" : "var(--panel-border)"}; cursor:pointer;"
-               onclick="VIGIL.selectPhase('${escHtml(exp.id)}')">
+               onclick="VYOM_DRISHTI.selectPhase('${escHtml(exp.id)}')">
             <span class="reorder-handle"><i class="ph ph-dots-six-vertical"></i></span>
             <span class="reorder-name">${escHtml(exp.name)}</span>
             <span class="reorder-steps">${exp.steps.length} steps</span>
@@ -1817,7 +1817,7 @@ import {
     }
   }
 
-  window.VIGIL = { selectPhase };
+  window.VYOM_DRISHTI = { selectPhase };
 
   // ── Startup ───────────────────────────────────────────────────────────────
   loadExperiments();
