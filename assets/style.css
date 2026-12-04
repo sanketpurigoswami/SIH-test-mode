@@ -138,9 +138,6 @@ body {
 }
 
 .nav-dataset-btn {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -153,72 +150,20 @@ body {
   color: #FFFFFF;
   text-decoration: none;
   white-space: nowrap;
-  transform: translate3d(0, 0, 0);
-  will-change: transform;
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
-}
-
-.nav-dataset-btn::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 55%;
-  height: 100%;
-  background: linear-gradient(
-    110deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.38) 50%,
-    transparent 100%
-  );
-  opacity: 0;
-  transform: translate3d(-150%, 0, 0) skewX(-20deg);
-  will-change: transform, opacity;
-  animation: nav-shine 4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-  pointer-events: none;
-}
-
-.nav-dataset-har::after {
-  animation-delay: 2s;
-}
-
-@keyframes nav-shine {
-  0%, 50% {
-    transform: translate3d(-150%, 0, 0) skewX(-20deg);
-    opacity: 0;
-  }
-  58% {
-    opacity: 1;
-  }
-  92% {
-    opacity: 1;
-  }
-  100% {
-    transform: translate3d(320%, 0, 0) skewX(-20deg);
-    opacity: 0;
-  }
 }
 
 .nav-dataset-object,
 .nav-dataset-har {
   color: #FFFFFF;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.12));
+  background: rgba(255, 255, 255, 0.12);
   border: 1.5px solid rgba(255, 255, 255, 0.85);
-  box-shadow: 0 0 16px rgba(255, 255, 255, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
 
 .nav-dataset-object:hover,
 .nav-dataset-har:hover {
-  transform: translate3d(0, -1px, 0);
   color: #FFFFFF;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.18));
+  background: rgba(255, 255, 255, 0.22);
   border-color: #FFFFFF;
-  box-shadow: 0 0 24px rgba(255, 255, 255, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.65);
-}
-
-.nav-dataset-object:active,
-.nav-dataset-har:active {
-  transform: translate3d(0, 0, 0) scale(0.98);
 }
 
 .nav-ext-icon {
